@@ -1,0 +1,614 @@
+/* =========================================================
+   Snake – Static stylesheet (no JavaScript required)
+   ========================================================= */
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* Palette – dark, calm, high-contrast */
+  --bg: #13201c;
+  --surface: #1c2d28;
+  --surface-2: #243a33;
+  --text: #e8f1ec;
+  --text-muted: #a6bdb3;
+  --primary: #f2a541;
+  --primary-hover: #f6b964;
+  --primary-text: #1b1406;
+  --secondary: #3f7f6b;
+  --secondary-hover: #4d9680;
+  --border: #2f4a42;
+  --focus: #8ec5ff;
+
+  /* Board colours */
+  --board-bg: #0f1a17;
+  --cell-a: #1a2b26;
+  --cell-b: #1d302a;
+  --snake: #6fcf73;
+  --snake-dark: #4caf50;
+  --snake-head: #a5e88f;
+  --food: #ff6b6b;
+  --food-bonus: #ffd166;
+  --obstacle: #59636b;
+  --danger: #ff4d4d;
+
+  /* Board geometry */
+  --grid-size: 15;
+  --board-size: min(92vw, 480px);
+  --cell-gap: 1px;
+
+  /* Misc */
+  --radius: 12px;
+  --radius-sm: 6px;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --t-fast: 100ms;
+  --t-med: 200ms;
+  --font: "Rubik", "Assistant", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- Reset & base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem;
+  font-family: var(--font);
+  background: radial-gradient(circle at 50% 0%, #1d3029 0%, var(--bg) 60%);
+  background-attachment: fixed;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+h1, h2, p {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+.game-header {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.header-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.back-link {
+  align-self: flex-start;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.back-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.game-title {
+  font-size: clamp(2.6rem, 10vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--snake);
+  text-shadow: 0 0 18px rgba(111, 207, 115, 0.35);
+}
+
+.game-subtitle {
+  color: var(--text-muted);
+}
+
+/* ---------- Stats ---------- */
+.stats-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.stat-box {
+  flex: 1 1 95px;
+  max-width: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Score pulse state – apply .score-bump briefly on score change */
+.stat-value.score-bump {
+  animation: bump var(--t-med) var(--ease);
+  color: var(--primary);
+}
+
+/* ---------- Controls ---------- */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.text-input,
+.select-input {
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.text-input {
+  flex: 1 1 170px;
+  max-width: 240px;
+}
+
+.text-input::placeholder {
+  color: var(--text-muted);
+}
+
+.text-input:focus,
+.select-input:focus {
+  border-color: var(--secondary-hover);
+}
+
+.select-input {
+  cursor: pointer;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease),
+              transform var(--t-fast) var(--ease),
+              box-shadow var(--t-fast) var(--ease);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--secondary);
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: var(--secondary-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 2px solid var(--border);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Pause button "active" state – toggle .is-paused */
+.btn.is-paused {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+/* ---------- Main / board ---------- */
+.game-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.game-instructions {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.game-container {
+  position: relative;
+  width: var(--board-size);
+  aspect-ratio: 1 / 1;
+  padding: 6px;
+  background: var(--board-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  touch-action: none; /* ready for swipe handling */
+  user-select: none;
+  transition: border-color var(--t-med) var(--ease);
+}
+
+/* Container states */
+.game-container.is-running {
+  border-color: var(--snake-dark);
+}
+
+.game-container.is-over {
+  border-color: var(--danger);
+  animation: shake 300ms var(--ease);
+}
+
+/* CSS Grid 15x15 */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-size), 1fr);
+  grid-template-rows: repeat(var(--grid-size), 1fr);
+  gap: var(--cell-gap);
+  width: 100%;
+  height: 100%;
+}
+
+.cell {
+  background: var(--cell-a);
+  border-radius: 2px;
+  transition: background-color var(--t-fast) linear;
+}
+
+/* Subtle checkerboard (works because the grid width, 15, is odd) */
+.cell:nth-child(2n) {
+  background: var(--cell-b);
+}
+
+/* ---------- Cell state classes ---------- */
+.cell.snake-body {
+  background: var(--snake);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--snake-dark);
+}
+
+.cell.snake-tail {
+  border-radius: 40%;
+  scale: 0.85;
+}
+
+.cell.snake-head {
+  position: relative;
+  background: var(--snake-head);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(165, 232, 143, 0.6);
+  z-index: 1;
+}
+
+/* Eyes – positioned by direction class */
+.cell.snake-head::before,
+.cell.snake-head::after {
+  content: "";
+  position: absolute;
+  width: 22%;
+  height: 22%;
+  background: #13201c;
+  border-radius: 50%;
+}
+
+.cell.snake-head.dir-right::before { top: 20%; right: 18%; }
+.cell.snake-head.dir-right::after  { bottom: 20%; right: 18%; }
+.cell.snake-head.dir-left::before  { top: 20%; left: 18%; }
+.cell.snake-head.dir-left::after   { bottom: 20%; left: 18%; }
+.cell.snake-head.dir-up::before    { top: 18%; left: 20%; }
+.cell.snake-head.dir-up::after     { top: 18%; right: 20%; }
+.cell.snake-head.dir-down::before  { bottom: 18%; left: 20%; }
+.cell.snake-head.dir-down::after   { bottom: 18%; right: 20%; }
+
+.cell.food {
+  background: var(--food);
+  border-radius: 50%;
+  scale: 0.8;
+  box-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
+  animation: food-pulse 1.2s ease-in-out infinite;
+}
+
+.cell.food-bonus {
+  background: var(--food-bonus);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.8);
+  animation: food-pulse 0.6s ease-in-out infinite;
+}
+
+.cell.obstacle {
+  background: var(--obstacle);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px #454d53;
+}
+
+.cell.collision {
+  background: var(--danger);
+  box-shadow: 0 0 14px rgba(255, 77, 77, 0.9);
+  animation: blink 250ms step-end 3;
+}
+
+/* ---------- Overlay (game over / pause) ---------- */
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+  text-align: center;
+  background: rgba(15, 26, 23, 0.85);
+  backdrop-filter: blur(3px);
+  border-radius: var(--radius);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--t-med) var(--ease), visibility var(--t-med);
+}
+
+.game-overlay.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Paused variant */
+.game-overlay.paused .overlay-title {
+  color: var(--primary);
+}
+
+.overlay-title {
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  font-weight: 800;
+}
+
+.overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* ---------- Touch direction pad ---------- */
+.touch-controls {
+  display: none; /* shown on touch / small screens */
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(2, 56px);
+  grid-template-areas:
+    ".    up    ."
+    "left down right";
+  gap: 8px;
+}
+
+.dir-btn {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.dir-btn:hover {
+  background: var(--secondary);
+}
+
+.dir-btn:active,
+.dir-btn.pressed {
+  transform: scale(0.92);
+  background: var(--secondary-hover);
+}
+
+.dir-up    { grid-area: up; }
+.dir-left  { grid-area: left; }
+.dir-down  { grid-area: down; }
+.dir-right { grid-area: right; }
+
+/* ---------- Leaderboard ---------- */
+.leaderboard-section {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.section-title {
+  font-size: 1.5rem;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.leaderboard-table th {
+  background: var(--surface-2);
+  color: var(--snake);
+  font-weight: 600;
+}
+
+.leader-row {
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.leader-row:hover {
+  background: var(--surface-2);
+}
+
+.rank-1 td:first-child::before { content: "🥇 "; }
+.rank-2 td:first-child::before { content: "🥈 "; }
+.rank-3 td:first-child::before { content: "🥉 "; }
+
+/* Highlight the current player's row */
+.leader-row.current-player {
+  background: rgba(242, 165, 65, 0.15);
+  font-weight: 700;
+}
+
+/* ---------- Footer ---------- */
+.game-footer {
+  margin-top: auto;
+  padding: 1rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes food-pulse {
+  0%, 100% { scale: 0.7; }
+  50%      { scale: 0.9; }
+}
+
+@keyframes blink {
+  50% { opacity: 0.2; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-6px); }
+  75%      { transform: translateX(6px); }
+}
+
+@keyframes bump {
+  50% { transform: scale(1.15); }
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 960px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    grid-template-areas:
+      "header header"
+      "main   board"
+      "footer footer";
+    justify-content: center;
+    align-items: start;
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  .game-header         { grid-area: header; justify-self: center; }
+  .game-main           { grid-area: main; }
+  .leaderboard-section { grid-area: board; }
+  .game-footer         { grid-area: footer; }
+}
+
+/* Show the direction pad on touch devices or narrow screens */
+@media (hover: none), (max-width: 600px) {
+  .touch-controls {
+    display: grid;
+  }
+}
+
+@media (max-width: 420px) {
+  .stat-box {
+    flex-basis: 80px;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .stat-value {
+    font-size: 1.1rem;
+  }
+
+  .btn {
+    padding: 0.55rem 0.9rem;
+  }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

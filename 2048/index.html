@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="משחק 2048 – חברו אריחים זהים והגיעו לאריח 2048">
+  <title>2048 | משחק אריחים</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header id="game-header" class="game-header">
+    <div class="header-top">
+      <a href="../index.html" id="back-home-link" class="back-link">→ לכל המשחקים</a>
+      <h1 id="game-title" class="game-title">2048</h1>
+      <p id="game-subtitle" class="game-subtitle">חברו אריחים זהים והגיעו לאריח <strong>2048</strong></p>
+    </div>
+
+    <section id="stats-panel" class="stats-panel" aria-label="נתוני המשחק">
+      <div class="stat-box" id="player-box">
+        <span class="stat-label" id="player-label">שחקן</span>
+        <span class="stat-value" id="player-name">אורח</span>
+      </div>
+      <div class="stat-box" id="score-box">
+        <span class="stat-label" id="score-label">ניקוד</span>
+        <span class="stat-value" id="score-counter" aria-live="polite">0</span>
+      </div>
+      <div class="stat-box" id="best-score-box">
+        <span class="stat-label" id="best-score-label">שיא</span>
+        <span class="stat-value" id="best-score-counter">0</span>
+      </div>
+      <div class="stat-box" id="moves-box">
+        <span class="stat-label" id="moves-label">מהלכים</span>
+        <span class="stat-value" id="moves-counter">0</span>
+      </div>
+      <div class="stat-box" id="timer-box">
+        <span class="stat-label" id="timer-label">זמן</span>
+        <span class="stat-value" id="timer-display">00:00</span>
+      </div>
+    </section>
+
+    <div id="controls-bar" class="controls-bar">
+      <label for="player-name-input" class="visually-hidden">שם השחקן</label>
+      <input type="text" id="player-name-input" class="text-input" placeholder="הכניסו את שמכם" maxlength="20" autocomplete="nickname">
+      <button type="button" id="save-name-btn" class="btn btn-secondary">שמור שם</button>
+      <button type="button" id="restart-game-btn" class="btn btn-primary">התחל משחק מחדש</button>
+    </div>
+  </header>
+
+  <main id="game-main" class="game-main">
+    <p id="game-instructions" class="game-instructions">
+      השתמשו במקשי החצים (או החליקו במסך מגע) כדי להזיז את האריחים.
+    </p>
+
+    <div id="game-container" class="game-container">
+      <!-- רשת רקע: 16 משבצות קבועות -->
+      <div id="game-grid" class="game-grid" role="grid" aria-label="לוח משחק 4 על 4" dir="ltr">
+        <div class="grid-cell" id="cell-0"  data-index="0"  data-row="0" data-col="0"></div>
+        <div class="grid-cell" id="cell-1"  data-index="1"  data-row="0" data-col="1"></div>
+        <div class="grid-cell" id="cell-2"  data-index="2"  data-row="0" data-col="2"></div>
+        <div class="grid-cell" id="cell-3"  data-index="3"  data-row="0" data-col="3"></div>
+        <div class="grid-cell" id="cell-4"  data-index="4"  data-row="1" data-col="0"></div>
+        <div class="grid-cell" id="cell-5"  data-index="5"  data-row="1" data-col="1"></div>
+        <div class="grid-cell" id="cell-6"  data-index="6"  data-row="1" data-col="2"></div>
+        <div class="grid-cell" id="cell-7"  data-index="7"  data-row="1" data-col="3"></div>
+        <div class="grid-cell" id="cell-8"  data-index="8"  data-row="2" data-col="0"></div>
+        <div class="grid-cell" id="cell-9"  data-index="9"  data-row="2" data-col="1"></div>
+        <div class="grid-cell" id="cell-10" data-index="10" data-row="2" data-col="2"></div>
+        <div class="grid-cell" id="cell-11" data-index="11" data-row="2" data-col="3"></div>
+        <div class="grid-cell" id="cell-12" data-index="12" data-row="3" data-col="0"></div>
+        <div class="grid-cell" id="cell-13" data-index="13" data-row="3" data-col="1"></div>
+        <div class="grid-cell" id="cell-14" data-index="14" data-row="3" data-col="2"></div>
+        <div class="grid-cell" id="cell-15" data-index="15" data-row="3" data-col="3"></div>
+      </div>
+
+      <!-- שכבת אריחים: האריחים ממוקמים לפי מחלקות .pos-R-C (ממתינה ל-JS).
+           האריחים כאן הם דוגמאות סטטיות להצגת העיצוב. -->
+      <div id="tile-layer" class="tile-layer" aria-live="polite" dir="ltr">
+        <div class="tile tile-2 pos-0-0" data-value="2">2</div>
+        <div class="tile tile-4 pos-0-3 tile-new" data-value="4">4</div>
+        <div class="tile tile-8 pos-1-1" data-value="8">8</div>
+        <div class="tile tile-16 pos-1-2 tile-merged" data-value="16">16</div>
+        <div class="tile tile-32 pos-2-0" data-value="32">32</div>
+        <div class="tile tile-64 pos-2-2" data-value="64">64</div>
+        <div class="tile tile-128 pos-3-1" data-value="128">128</div>
+        <div class="tile tile-2048 pos-3-3" data-value="2048">2048</div>
+      </div>
+
+      <!-- שכבת סיום משחק: מוסתרת כברירת מחדל, מוצגת ע"י המחלקה .visible -->
+      <div id="game-overlay" class="game-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" aria-hidden="true">
+        <h2 id="overlay-title" class="overlay-title">המשחק נגמר!</h2>
+        <p id="overlay-message" class="overlay-message">הניקוד שלכם: <span id="final-score">0</span></p>
+        <div class="overlay-actions">
+          <button type="button" id="overlay-restart-btn" class="btn btn-primary">שחקו שוב</button>
+          <button type="button" id="overlay-continue-btn" class="btn btn-secondary">המשיכו לשחק</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="leaderboard-section" class="leaderboard-section" aria-labelledby="leaderboard-title">
+    <h2 id="leaderboard-title" class="section-title">טבלת מובילים</h2>
+    <div class="table-wrapper">
+      <table id="leaderboard-table" class="leaderboard-table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">שחקן</th>
+            <th scope="col">ניקוד</th>
+            <th scope="col">אריח מקסימלי</th>
+            <th scope="col">מהלכים</th>
+            <th scope="col">זמן</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body">
+          <tr class="leader-row rank-1"><td>1</td><td>—</td><td>0</td><td>—</td><td>0</td><td>00:00</td></tr>
+          <tr class="leader-row rank-2"><td>2</td><td>—</td><td>0</td><td>—</td><td>0</td><td>00:00</td></tr>
+          <tr class="leader-row rank-3"><td>3</td><td>—</td><td>0</td><td>—</td><td>0</td><td>00:00</td></tr>
+          <tr class="leader-row"><td>4</td><td>—</td><td>0</td><td>—</td><td>0</td><td>00:00</td></tr>
+          <tr class="leader-row"><td>5</td><td>—</td><td>0</td><td>—</td><td>0</td><td>00:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <button type="button" id="clear-leaderboard-btn" class="btn btn-ghost">נקה טבלה</button>
+  </section>
+
+  <footer id="game-footer" class="game-footer">
+    <p>&copy; 2026 · משחק 2048 · פרויקט לימודי</p>
+  </footer>
+
+</body>
+</html>

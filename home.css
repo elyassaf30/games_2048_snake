@@ -1,0 +1,113 @@
+/* Home page – games menu */
+:root {
+  --bg: #f4f1ec;
+  --surface: #ffffff;
+  --text: #2e2a25;
+  --text-muted: #6b645b;
+  --accent-2048: #c8553d;
+  --accent-snake: #3f7f6b;
+  --focus: #2f6fdf;
+  --radius: 14px;
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --font: "Rubik", "Assistant", "Segoe UI", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem 1rem;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1, h2, p { margin: 0; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.site-header {
+  text-align: center;
+}
+
+.site-header h1 {
+  font-size: clamp(2rem, 7vw, 3rem);
+}
+
+.site-header p {
+  color: var(--text-muted);
+}
+
+.games-menu {
+  width: 100%;
+  max-width: 760px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.game-card {
+  --accent: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1.5rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border-top: 6px solid var(--accent);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+
+.game-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
+}
+
+.card-2048  { --accent: var(--accent-2048); }
+.card-snake { --accent: var(--accent-snake); }
+
+.game-card-icon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.card-snake .game-card-icon { font-size: 2.6rem; }
+
+.game-card-title {
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+
+.game-card-desc {
+  color: var(--text-muted);
+}
+
+.site-footer {
+  margin-top: auto;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 1ms !important; }
+}

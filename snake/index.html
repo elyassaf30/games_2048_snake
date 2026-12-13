@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="משחק סנייק – אספו אוכל, גדלו והימנעו מהתנגשויות">
+  <title>Snake | משחק הנחש</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header id="game-header" class="game-header">
+    <div class="header-top">
+      <a href="../index.html" id="back-home-link" class="back-link">→ לכל המשחקים</a>
+      <h1 id="game-title" class="game-title">Snake</h1>
+      <p id="game-subtitle" class="game-subtitle">אספו אוכל, גדלו ואל תתנגשו בקירות או בעצמכם</p>
+    </div>
+
+    <section id="stats-panel" class="stats-panel" aria-label="נתוני המשחק">
+      <div class="stat-box" id="player-box">
+        <span class="stat-label" id="player-label">שחקן</span>
+        <span class="stat-value" id="player-name">אורח</span>
+      </div>
+      <div class="stat-box" id="score-box">
+        <span class="stat-label" id="score-label">ניקוד</span>
+        <span class="stat-value" id="score-counter" aria-live="polite">0</span>
+      </div>
+      <div class="stat-box" id="best-score-box">
+        <span class="stat-label" id="best-score-label">שיא</span>
+        <span class="stat-value" id="best-score-counter">0</span>
+      </div>
+      <div class="stat-box" id="length-box">
+        <span class="stat-label" id="length-label">אורך</span>
+        <span class="stat-value" id="length-counter">3</span>
+      </div>
+      <div class="stat-box" id="level-box">
+        <span class="stat-label" id="level-label">שלב</span>
+        <span class="stat-value" id="level-counter">1</span>
+      </div>
+      <div class="stat-box" id="timer-box">
+        <span class="stat-label" id="timer-label">זמן</span>
+        <span class="stat-value" id="timer-display">00:00</span>
+      </div>
+    </section>
+
+    <div id="controls-bar" class="controls-bar">
+      <label for="player-name-input" class="visually-hidden">שם השחקן</label>
+      <input type="text" id="player-name-input" class="text-input" placeholder="הכניסו את שמכם" maxlength="20" autocomplete="nickname">
+      <button type="button" id="save-name-btn" class="btn btn-secondary">שמור שם</button>
+
+      <label for="speed-select" class="visually-hidden">מהירות</label>
+      <select id="speed-select" class="select-input">
+        <option value="slow">איטי</option>
+        <option value="normal" selected>רגיל</option>
+        <option value="fast">מהיר</option>
+      </select>
+
+      <button type="button" id="pause-game-btn" class="btn btn-secondary">השהה</button>
+      <button type="button" id="restart-game-btn" class="btn btn-primary">התחל משחק מחדש</button>
+    </div>
+  </header>
+
+  <main id="game-main" class="game-main">
+    <p id="game-instructions" class="game-instructions">
+      השתמשו במקשי החצים או WASD כדי לכוון את הנחש. רווח = השהיה.
+    </p>
+
+    <div id="game-container" class="game-container">
+      <!-- רשת 15x15 = 225 משבצות. מחלקות מצב: .snake-body / .snake-head / .snake-tail / .food / .food-bonus / .obstacle / .collision -->
+      <div id="game-grid" class="game-grid" role="grid" aria-label="לוח משחק 15 על 15" dir="ltr">
+        <div class="cell" id="cell-0" data-index="0" data-row="0" data-col="0"></div>
+        <div class="cell" id="cell-1" data-index="1" data-row="0" data-col="1"></div>
+        <div class="cell" id="cell-2" data-index="2" data-row="0" data-col="2"></div>
+        <div class="cell" id="cell-3" data-index="3" data-row="0" data-col="3"></div>
+        <div class="cell" id="cell-4" data-index="4" data-row="0" data-col="4"></div>
+        <div class="cell" id="cell-5" data-index="5" data-row="0" data-col="5"></div>
+        <div class="cell" id="cell-6" data-index="6" data-row="0" data-col="6"></div>
+        <div class="cell" id="cell-7" data-index="7" data-row="0" data-col="7"></div>
+        <div class="cell" id="cell-8" data-index="8" data-row="0" data-col="8"></div>
+        <div class="cell" id="cell-9" data-index="9" data-row="0" data-col="9"></div>
+        <div class="cell" id="cell-10" data-index="10" data-row="0" data-col="10"></div>
+        <div class="cell" id="cell-11" data-index="11" data-row="0" data-col="11"></div>
+        <div class="cell" id="cell-12" data-index="12" data-row="0" data-col="12"></div>
+        <div class="cell" id="cell-13" data-index="13" data-row="0" data-col="13"></div>
+        <div class="cell" id="cell-14" data-index="14" data-row="0" data-col="14"></div>
+        <div class="cell" id="cell-15" data-index="15" data-row="1" data-col="0"></div>
+        <div class="cell" id="cell-16" data-index="16" data-row="1" data-col="1"></div>
+        <div class="cell" id="cell-17" data-index="17" data-row="1" data-col="2"></div>
+        <div class="cell" id="cell-18" data-index="18" data-row="1" data-col="3"></div>
+        <div class="cell" id="cell-19" data-index="19" data-row="1" data-col="4"></div>
+        <div class="cell" id="cell-20" data-index="20" data-row="1" data-col="5"></div>
+        <div class="cell" id="cell-21" data-index="21" data-row="1" data-col="6"></div>
+        <div class="cell" id="cell-22" data-index="22" data-row="1" data-col="7"></div>
+        <div class="cell" id="cell-23" data-index="23" data-row="1" data-col="8"></div>
+        <div class="cell" id="cell-24" data-index="24" data-row="1" data-col="9"></div>
+        <div class="cell" id="cell-25" data-index="25" data-row="1" data-col="10"></div>
+        <div class="cell" id="cell-26" data-index="26" data-row="1" data-col="11"></div>
+        <div class="cell" id="cell-27" data-index="27" data-row="1" data-col="12"></div>
+        <div class="cell" id="cell-28" data-index="28" data-row="1" data-col="13"></div>
+        <div class="cell" id="cell-29" data-index="29" data-row="1" data-col="14"></div>
+        <div class="cell" id="cell-30" data-index="30" data-row="2" data-col="0"></div>
+        <div class="cell" id="cell-31" data-index="31" data-row="2" data-col="1"></div>
+        <div class="cell" id="cell-32" data-index="32" data-row="2" data-col="2"></div>
+        <div class="cell" id="cell-33" data-index="33" data-row="2" data-col="3"></div>
+        <div class="cell" id="cell-34" data-index="34" data-row="2" data-col="4"></div>
+        <div class="cell" id="cell-35" data-index="35" data-row="2" data-col="5"></div>
+        <div class="cell" id="cell-36" data-index="36" data-row="2" data-col="6"></div>
+        <div class="cell" id="cell-37" data-index="37" data-row="2" data-col="7"></div>
+        <div class="cell" id="cell-38" data-index="38" data-row="2" data-col="8"></div>
+        <div class="cell" id="cell-39" data-index="39" data-row="2" data-col="9"></div>
+        <div class="cell" id="cell-40" data-index="40" data-row="2" data-col="10"></div>
+        <div class="cell" id="cell-41" data-index="41" data-row="2" data-col="11"></div>
+        <div class="cell" id="cell-42" data-index="42" data-row="2" data-col="12"></div>
+        <div class="cell" id="cell-43" data-index="43" data-row="2" data-col="13"></div>
+        <div class="cell" id="cell-44" data-index="44" data-row="2" data-col="14"></div>
+        <div class="cell" id="cell-45" data-index="45" data-row="3" data-col="0"></div>
+        <div class="cell" id="cell-46" data-index="46" data-row="3" data-col="1"></div>
+        <div class="cell" id="cell-47" data-index="47" data-row="3" data-col="2"></div>
+        <div class="cell" id="cell-48" data-index="48" data-row="3" data-col="3"></div>
+        <div class="cell" id="cell-49" data-index="49" data-row="3" data-col="4"></div>
+        <div class="cell" id="cell-50" data-index="50" data-row="3" data-col="5"></div>
+        <div class="cell" id="cell-51" data-index="51" data-row="3" data-col="6"></div>
+        <div class="cell" id="cell-52" data-index="52" data-row="3" data-col="7"></div>
+        <div class="cell" id="cell-53" data-index="53" data-row="3" data-col="8"></div>
+        <div class="cell" id="cell-54" data-index="54" data-row="3" data-col="9"></div>
+        <div class="cell" id="cell-55" data-index="55" data-row="3" data-col="10"></div>
+        <div class="cell" id="cell-56" data-index="56" data-row="3" data-col="11"></div>
+        <div class="cell" id="cell-57" data-index="57" data-row="3" data-col="12"></div>
+        <div class="cell" id="cell-58" data-index="58" data-row="3" data-col="13"></div>
+        <div class="cell" id="cell-59" data-index="59" data-row="3" data-col="14"></div>
+        <div class="cell" id="cell-60" data-index="60" data-row="4" data-col="0"></div>
+        <div class="cell" id="cell-61" data-index="61" data-row="4" data-col="1"></div>
+        <div class="cell" id="cell-62" data-index="62" data-row="4" data-col="2"></div>
+        <div class="cell" id="cell-63" data-index="63" data-row="4" data-col="3"></div>
+        <div class="cell" id="cell-64" data-index="64" data-row="4" data-col="4"></div>
+        <div class="cell" id="cell-65" data-index="65" data-row="4" data-col="5"></div>
+        <div class="cell" id="cell-66" data-index="66" data-row="4" data-col="6"></div>
+        <div class="cell" id="cell-67" data-index="67" data-row="4" data-col="7"></div>
+        <div class="cell" id="cell-68" data-index="68" data-row="4" data-col="8"></div>
+        <div class="cell" id="cell-69" data-index="69" data-row="4" data-col="9"></div>
+        <div class="cell" id="cell-70" data-index="70" data-row="4" data-col="10"></div>
+        <div class="cell" id="cell-71" data-index="71" data-row="4" data-col="11"></div>
+        <div class="cell" id="cell-72" data-index="72" data-row="4" data-col="12"></div>
+        <div class="cell" id="cell-73" data-index="73" data-row="4" data-col="13"></div>
+        <div class="cell" id="cell-74" data-index="74" data-row="4" data-col="14"></div>
+        <div class="cell" id="cell-75" data-index="75" data-row="5" data-col="0"></div>
+        <div class="cell" id="cell-76" data-index="76" data-row="5" data-col="1"></div>
+        <div class="cell" id="cell-77" data-index="77" data-row="5" data-col="2"></div>
+        <div class="cell" id="cell-78" data-index="78" data-row="5" data-col="3"></div>
+        <div class="cell" id="cell-79" data-index="79" data-row="5" data-col="4"></div>
+        <div class="cell" id="cell-80" data-index="80" data-row="5" data-col="5"></div>
+        <div class="cell" id="cell-81" data-index="81" data-row="5" data-col="6"></div>
+        <div class="cell" id="cell-82" data-index="82" data-row="5" data-col="7"></div>
+        <div class="cell" id="cell-83" data-index="83" data-row="5" data-col="8"></div>
+        <div class="cell" id="cell-84" data-index="84" data-row="5" data-col="9"></div>
+        <div class="cell" id="cell-85" data-index="85" data-row="5" data-col="10"></div>
+        <div class="cell" id="cell-86" data-index="86" data-row="5" data-col="11"></div>
+        <div class="cell" id="cell-87" data-index="87" data-row="5" data-col="12"></div>
+        <div class="cell" id="cell-88" data-index="88" data-row="5" data-col="13"></div>
+        <div class="cell" id="cell-89" data-index="89" data-row="5" data-col="14"></div>
+        <div class="cell" id="cell-90" data-index="90" data-row="6" data-col="0"></div>
+        <div class="cell" id="cell-91" data-index="91" data-row="6" data-col="1"></div>
+        <div class="cell" id="cell-92" data-index="92" data-row="6" data-col="2"></div>
+        <div class="cell" id="cell-93" data-index="93" data-row="6" data-col="3"></div>
+        <div class="cell" id="cell-94" data-index="94" data-row="6" data-col="4"></div>
+        <div class="cell" id="cell-95" data-index="95" data-row="6" data-col="5"></div>
+        <div class="cell" id="cell-96" data-index="96" data-row="6" data-col="6"></div>
+        <div class="cell" id="cell-97" data-index="97" data-row="6" data-col="7"></div>
+        <div class="cell" id="cell-98" data-index="98" data-row="6" data-col="8"></div>
+        <div class="cell" id="cell-99" data-index="99" data-row="6" data-col="9"></div>
+        <div class="cell" id="cell-100" data-index="100" data-row="6" data-col="10"></div>
+        <div class="cell" id="cell-101" data-index="101" data-row="6" data-col="11"></div>
+        <div class="cell" id="cell-102" data-index="102" data-row="6" data-col="12"></div>
+        <div class="cell" id="cell-103" data-index="103" data-row="6" data-col="13"></div>
+        <div class="cell" id="cell-104" data-index="104" data-row="6" data-col="14"></div>
+        <div class="cell" id="cell-105" data-index="105" data-row="7" data-col="0"></div>
+        <div class="cell" id="cell-106" data-index="106" data-row="7" data-col="1"></div>
+        <div class="cell" id="cell-107" data-index="107" data-row="7" data-col="2"></div>
+        <div class="cell" id="cell-108" data-index="108" data-row="7" data-col="3"></div>
+        <div class="cell snake-body snake-tail" id="cell-109" data-index="109" data-row="7" data-col="4"></div>
+        <div class="cell snake-body" id="cell-110" data-index="110" data-row="7" data-col="5"></div>
+        <div class="cell snake-body snake-head dir-right" id="cell-111" data-index="111" data-row="7" data-col="6"></div>
+        <div class="cell" id="cell-112" data-index="112" data-row="7" data-col="7"></div>
+        <div class="cell" id="cell-113" data-index="113" data-row="7" data-col="8"></div>
+        <div class="cell" id="cell-114" data-index="114" data-row="7" data-col="9"></div>
+        <div class="cell" id="cell-115" data-index="115" data-row="7" data-col="10"></div>
+        <div class="cell food" id="cell-116" data-index="116" data-row="7" data-col="11"></div>
+        <div class="cell" id="cell-117" data-index="117" data-row="7" data-col="12"></div>
+        <div class="cell" id="cell-118" data-index="118" data-row="7" data-col="13"></div>
+        <div class="cell" id="cell-119" data-index="119" data-row="7" data-col="14"></div>
+        <div class="cell" id="cell-120" data-index="120" data-row="8" data-col="0"></div>
+        <div class="cell" id="cell-121" data-index="121" data-row="8" data-col="1"></div>
+        <div class="cell" id="cell-122" data-index="122" data-row="8" data-col="2"></div>
+        <div class="cell" id="cell-123" data-index="123" data-row="8" data-col="3"></div>
+        <div class="cell" id="cell-124" data-index="124" data-row="8" data-col="4"></div>
+        <div class="cell" id="cell-125" data-index="125" data-row="8" data-col="5"></div>
+        <div class="cell" id="cell-126" data-index="126" data-row="8" data-col="6"></div>
+        <div class="cell" id="cell-127" data-index="127" data-row="8" data-col="7"></div>
+        <div class="cell" id="cell-128" data-index="128" data-row="8" data-col="8"></div>
+        <div class="cell" id="cell-129" data-index="129" data-row="8" data-col="9"></div>
+        <div class="cell" id="cell-130" data-index="130" data-row="8" data-col="10"></div>
+        <div class="cell" id="cell-131" data-index="131" data-row="8" data-col="11"></div>
+        <div class="cell" id="cell-132" data-index="132" data-row="8" data-col="12"></div>
+        <div class="cell" id="cell-133" data-index="133" data-row="8" data-col="13"></div>
+        <div class="cell" id="cell-134" data-index="134" data-row="8" data-col="14"></div>
+        <div class="cell" id="cell-135" data-index="135" data-row="9" data-col="0"></div>
+        <div class="cell" id="cell-136" data-index="136" data-row="9" data-col="1"></div>
+        <div class="cell" id="cell-137" data-index="137" data-row="9" data-col="2"></div>
+        <div class="cell" id="cell-138" data-index="138" data-row="9" data-col="3"></div>
+        <div class="cell" id="cell-139" data-index="139" data-row="9" data-col="4"></div>
+        <div class="cell" id="cell-140" data-index="140" data-row="9" data-col="5"></div>
+        <div class="cell" id="cell-141" data-index="141" data-row="9" data-col="6"></div>
+        <div class="cell" id="cell-142" data-index="142" data-row="9" data-col="7"></div>
+        <div class="cell" id="cell-143" data-index="143" data-row="9" data-col="8"></div>
+        <div class="cell" id="cell-144" data-index="144" data-row="9" data-col="9"></div>
+        <div class="cell" id="cell-145" data-index="145" data-row="9" data-col="10"></div>
+        <div class="cell" id="cell-146" data-index="146" data-row="9" data-col="11"></div>
+        <div class="cell" id="cell-147" data-index="147" data-row="9" data-col="12"></div>
+        <div class="cell" id="cell-148" data-index="148" data-row="9" data-col="13"></div>
+        <div class="cell" id="cell-149" data-index="149" data-row="9" data-col="14"></div>
+        <div class="cell" id="cell-150" data-index="150" data-row="10" data-col="0"></div>
+        <div class="cell" id="cell-151" data-index="151" data-row="10" data-col="1"></div>
+        <div class="cell" id="cell-152" data-index="152" data-row="10" data-col="2"></div>
+        <div class="cell" id="cell-153" data-index="153" data-row="10" data-col="3"></div>
+        <div class="cell" id="cell-154" data-index="154" data-row="10" data-col="4"></div>
+        <div class="cell" id="cell-155" data-index="155" data-row="10" data-col="5"></div>
+        <div class="cell" id="cell-156" data-index="156" data-row="10" data-col="6"></div>
+        <div class="cell" id="cell-157" data-index="157" data-row="10" data-col="7"></div>
+        <div class="cell" id="cell-158" data-index="158" data-row="10" data-col="8"></div>
+        <div class="cell" id="cell-159" data-index="159" data-row="10" data-col="9"></div>
+        <div class="cell" id="cell-160" data-index="160" data-row="10" data-col="10"></div>
+        <div class="cell" id="cell-161" data-index="161" data-row="10" data-col="11"></div>
+        <div class="cell" id="cell-162" data-index="162" data-row="10" data-col="12"></div>
+        <div class="cell" id="cell-163" data-index="163" data-row="10" data-col="13"></div>
+        <div class="cell" id="cell-164" data-index="164" data-row="10" data-col="14"></div>
+        <div class="cell" id="cell-165" data-index="165" data-row="11" data-col="0"></div>
+        <div class="cell" id="cell-166" data-index="166" data-row="11" data-col="1"></div>
+        <div class="cell" id="cell-167" data-index="167" data-row="11" data-col="2"></div>
+        <div class="cell" id="cell-168" data-index="168" data-row="11" data-col="3"></div>
+        <div class="cell" id="cell-169" data-index="169" data-row="11" data-col="4"></div>
+        <div class="cell" id="cell-170" data-index="170" data-row="11" data-col="5"></div>
+        <div class="cell" id="cell-171" data-index="171" data-row="11" data-col="6"></div>
+        <div class="cell" id="cell-172" data-index="172" data-row="11" data-col="7"></div>
+        <div class="cell" id="cell-173" data-index="173" data-row="11" data-col="8"></div>
+        <div class="cell" id="cell-174" data-index="174" data-row="11" data-col="9"></div>
+        <div class="cell" id="cell-175" data-index="175" data-row="11" data-col="10"></div>
+        <div class="cell" id="cell-176" data-index="176" data-row="11" data-col="11"></div>
+        <div class="cell" id="cell-177" data-index="177" data-row="11" data-col="12"></div>
+        <div class="cell" id="cell-178" data-index="178" data-row="11" data-col="13"></div>
+        <div class="cell" id="cell-179" data-index="179" data-row="11" data-col="14"></div>
+        <div class="cell" id="cell-180" data-index="180" data-row="12" data-col="0"></div>
+        <div class="cell" id="cell-181" data-index="181" data-row="12" data-col="1"></div>
+        <div class="cell" id="cell-182" data-index="182" data-row="12" data-col="2"></div>
+        <div class="cell" id="cell-183" data-index="183" data-row="12" data-col="3"></div>
+        <div class="cell" id="cell-184" data-index="184" data-row="12" data-col="4"></div>
+        <div class="cell" id="cell-185" data-index="185" data-row="12" data-col="5"></div>
+        <div class="cell" id="cell-186" data-index="186" data-row="12" data-col="6"></div>
+        <div class="cell" id="cell-187" data-index="187" data-row="12" data-col="7"></div>
+        <div class="cell" id="cell-188" data-index="188" data-row="12" data-col="8"></div>
+        <div class="cell" id="cell-189" data-index="189" data-row="12" data-col="9"></div>
+        <div class="cell" id="cell-190" data-index="190" data-row="12" data-col="10"></div>
+        <div class="cell" id="cell-191" data-index="191" data-row="12" data-col="11"></div>
+        <div class="cell" id="cell-192" data-index="192" data-row="12" data-col="12"></div>
+        <div class="cell" id="cell-193" data-index="193" data-row="12" data-col="13"></div>
+        <div class="cell" id="cell-194" data-index="194" data-row="12" data-col="14"></div>
+        <div class="cell" id="cell-195" data-index="195" data-row="13" data-col="0"></div>
+        <div class="cell" id="cell-196" data-index="196" data-row="13" data-col="1"></div>
+        <div class="cell" id="cell-197" data-index="197" data-row="13" data-col="2"></div>
+        <div class="cell" id="cell-198" data-index="198" data-row="13" data-col="3"></div>
+        <div class="cell" id="cell-199" data-index="199" data-row="13" data-col="4"></div>
+        <div class="cell" id="cell-200" data-index="200" data-row="13" data-col="5"></div>
+        <div class="cell" id="cell-201" data-index="201" data-row="13" data-col="6"></div>
+        <div class="cell" id="cell-202" data-index="202" data-row="13" data-col="7"></div>
+        <div class="cell" id="cell-203" data-index="203" data-row="13" data-col="8"></div>
+        <div class="cell" id="cell-204" data-index="204" data-row="13" data-col="9"></div>
+        <div class="cell" id="cell-205" data-index="205" data-row="13" data-col="10"></div>
+        <div class="cell" id="cell-206" data-index="206" data-row="13" data-col="11"></div>
+        <div class="cell" id="cell-207" data-index="207" data-row="13" data-col="12"></div>
+        <div class="cell" id="cell-208" data-index="208" data-row="13" data-col="13"></div>
+        <div class="cell" id="cell-209" data-index="209" data-row="13" data-col="14"></div>
+        <div class="cell" id="cell-210" data-index="210" data-row="14" data-col="0"></div>
+        <div class="cell" id="cell-211" data-index="211" data-row="14" data-col="1"></div>
+        <div class="cell" id="cell-212" data-index="212" data-row="14" data-col="2"></div>
+        <div class="cell" id="cell-213" data-index="213" data-row="14" data-col="3"></div>
+        <div class="cell" id="cell-214" data-index="214" data-row="14" data-col="4"></div>
+        <div class="cell" id="cell-215" data-index="215" data-row="14" data-col="5"></div>
+        <div class="cell" id="cell-216" data-index="216" data-row="14" data-col="6"></div>
+        <div class="cell" id="cell-217" data-index="217" data-row="14" data-col="7"></div>
+        <div class="cell" id="cell-218" data-index="218" data-row="14" data-col="8"></div>
+        <div class="cell" id="cell-219" data-index="219" data-row="14" data-col="9"></div>
+        <div class="cell" id="cell-220" data-index="220" data-row="14" data-col="10"></div>
+        <div class="cell" id="cell-221" data-index="221" data-row="14" data-col="11"></div>
+        <div class="cell" id="cell-222" data-index="222" data-row="14" data-col="12"></div>
+        <div class="cell" id="cell-223" data-index="223" data-row="14" data-col="13"></div>
+        <div class="cell" id="cell-224" data-index="224" data-row="14" data-col="14"></div>
+      </div>
+
+      <!-- שכבת סיום / השהיה: מוסתרת כברירת מחדל, מוצגת ע"י המחלקה .visible -->
+      <div id="game-overlay" class="game-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" aria-hidden="true">
+        <h2 id="overlay-title" class="overlay-title">המשחק נגמר!</h2>
+        <p id="overlay-message" class="overlay-message">הניקוד שלכם: <span id="final-score">0</span></p>
+        <div class="overlay-actions">
+          <button type="button" id="overlay-restart-btn" class="btn btn-primary">שחקו שוב</button>
+          <button type="button" id="overlay-resume-btn" class="btn btn-secondary">המשך</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- שלט כיוונים למסכי מגע -->
+    <div id="touch-controls" class="touch-controls" aria-label="כפתורי כיוון" dir="ltr">
+      <button type="button" id="btn-up"    class="dir-btn dir-up"    aria-label="למעלה">▲</button>
+      <button type="button" id="btn-left"  class="dir-btn dir-left"  aria-label="שמאלה">◀</button>
+      <button type="button" id="btn-down"  class="dir-btn dir-down"  aria-label="למטה">▼</button>
+      <button type="button" id="btn-right" class="dir-btn dir-right" aria-label="ימינה">▶</button>
+    </div>
+  </main>
+
+  <section id="leaderboard-section" class="leaderboard-section" aria-labelledby="leaderboard-title">
+    <h2 id="leaderboard-title" class="section-title">טבלת מובילים</h2>
+    <div class="table-wrapper">
+      <table id="leaderboard-table" class="leaderboard-table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">שחקן</th>
+            <th scope="col">ניקוד</th>
+            <th scope="col">אורך</th>
+            <th scope="col">שלב</th>
+            <th scope="col">זמן</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body">
+          <tr class="leader-row rank-1"><td>1</td><td>—</td><td>0</td><td>0</td><td>1</td><td>00:00</td></tr>
+          <tr class="leader-row rank-2"><td>2</td><td>—</td><td>0</td><td>0</td><td>1</td><td>00:00</td></tr>
+          <tr class="leader-row rank-3"><td>3</td><td>—</td><td>0</td><td>0</td><td>1</td><td>00:00</td></tr>
+          <tr class="leader-row"><td>4</td><td>—</td><td>0</td><td>0</td><td>1</td><td>00:00</td></tr>
+          <tr class="leader-row"><td>5</td><td>—</td><td>0</td><td>0</td><td>1</td><td>00:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <button type="button" id="clear-leaderboard-btn" class="btn btn-ghost">נקה טבלה</button>
+  </section>
+
+  <footer id="game-footer" class="game-footer">
+    <p>&copy; 2026 · משחק Snake · פרויקט לימודי</p>
+  </footer>
+
+</body>
+</html>
